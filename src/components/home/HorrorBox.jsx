@@ -1,39 +1,40 @@
 import { Link } from "react-router-dom";
-import boxPhoto from "../../assets/images/horror-box/box.webp";
+import boxTear from "../../assets/images/horror-box/box-tear.webp";
 
-// Home page teaser for the Horror Box page. Deliberately a slim banner
-// rather than another photo block: it sits directly under the poster grid and
-// a second large image there competes with the work above it.
+// Home page teaser for the Horror Box page: the torn-paper photo with the
+// title set over its dark left side. The image is transparent around the tear,
+// so it sits straight on the page background. The text scales with the image
+// (cqw units) so it keeps its place on the artwork at every width. Below md it
+// is sized up and centred vertically so it stays readable on a phone.
 export default function HorrorBox() {
     return (
-        <section id="horror-box" className="m-auto w-11/12 py-10 md:py-14 lg:w-11/12 xl:w-4/5">
-            <Link
-                to="/horror-box"
-                className="group relative flex h-[clamp(12rem,23vw,17rem)] w-full items-center overflow-hidden"
-                aria-label="The Horror Box"
-            >
+        <section id="horror-box" className="m-auto w-11/12 py-6 md:py-10 lg:w-11/12 xl:w-4/5">
+            <Link to="/horror-box" className="group [container-type:inline-size] relative block w-full" aria-label="The Horror Box">
                 <img
-                    src={boxPhoto}
+                    src={boxTear}
+                    width="2560"
+                    height="900"
                     draggable="false"
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover object-[58%_58%] transition-transform duration-700 select-none group-hover:scale-105"
+                    className="block h-auto w-full grayscale transition-[filter] duration-500 select-none group-hover:grayscale-0 group-focus-visible:grayscale-0"
                     alt=""
                     aria-hidden="true"
                 />
-                {/* Dark at both ends, photo showing through the middle: the type sits
-                    left and the button right, so neither fights the image. */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.94)_0%,rgba(0,0,0,0.82)_35%,rgba(0,0,0,0.35)_60%,rgba(0,0,0,0.85)_100%)]" />
 
-                <div className="relative flex w-full flex-wrap items-center justify-between gap-4 px-6 md:px-10">
-                    <div className="max-w-[34rem]">
-                        <p className="text-accent text-[11px] font-bold tracking-[.2rem] uppercase">Signature instrument</p>
-                        <h2 className="mt-2 text-[clamp(1.6rem,3.4vw,2.6rem)] leading-none font-bold uppercase italic">The Horror Box</h2>
-                        <p className="text-secondary mt-2 max-w-[44ch] text-sm tracking-[0.04em]">
-                            An acoustic instrument built by hand, so that dread can be brought to life by hand.
-                        </p>
-                    </div>
-                    <span className="rounded-full bg-[#f3f3f4] px-6 py-2 text-sm font-bold tracking-widest text-black uppercase transition-colors group-hover:bg-black group-hover:text-[#f3f3f4] md:text-base">
-                        play the box
+                <div className="absolute top-1/2 left-[5%] -translate-y-1/2 md:top-[33%] md:left-[9%] md:translate-y-0">
+                    <h2 className="font-['lemon-milk'] text-[7cqw] leading-none font-medium text-white uppercase italic drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] md:text-[3.3cqw] md:drop-shadow-none">
+                        The Horror Box
+                    </h2>
+                    <p className="text-secondary mt-[1.6cqw] font-['lemon-milk'] text-[3.1cqw] leading-[1.1] font-light uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] md:mt-[1.1cqw] md:text-[1.55cqw] md:drop-shadow-none">
+                        A Foley instrument made by hand
+                        <br /> to add tension and disarray
+                    </p>
+                    {/* Square outline label that inverts (white fill, black text)
+                        when the label itself is hovered. The photo is grayscale until
+                        hover/focus, then full colour (phones have no hover, so it
+                        stays grayscale there). */}
+                    <span className="mt-[3cqw] inline-block border border-white bg-black/30 px-[1.2em] py-[0.55em] font-['lemon-milk'] text-[max(0.55rem,2.3cqw)] leading-none font-light tracking-[0.2em] text-white uppercase transition-colors duration-200 group-focus-visible:bg-white group-focus-visible:text-black hover:bg-white hover:text-black md:mt-[2cqw] md:bg-transparent md:text-[max(0.7rem,1cqw)]">
+                        Play the box
                     </span>
                 </div>
             </Link>

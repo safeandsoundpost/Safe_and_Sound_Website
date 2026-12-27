@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import Hls from "hls.js";
 import { PiPlayCircleLight } from "react-icons/pi";
 import boxPhoto from "../assets/images/horror-box/box.webp";
+import starIcon from "../assets/images/symbols/projects-star.png";
 import { hasSound, playSound, stopAll } from "../utils/horrorBoxAudio";
 import { useSeo, PAGE_SEO } from "../utils/seo";
 
@@ -235,8 +236,18 @@ const SCENES = [
 
 const streamSrc = (id) => `${STREAM_HOST}/${id}/manifest/video.m3u8?clientBandwidthHint=8`;
 
-const eyebrow = "text-accent text-xs font-bold tracking-[.2rem] uppercase";
 const heading = "font-bold uppercase italic leading-none";
+
+const STAR_MASK = {
+    maskImage: `url(${starIcon})`,
+    WebkitMaskImage: `url(${starIcon})`,
+    maskSize: "contain",
+    WebkitMaskSize: "contain",
+    maskRepeat: "no-repeat",
+    WebkitMaskRepeat: "no-repeat",
+    maskPosition: "center",
+    WebkitMaskPosition: "center",
+};
 
 function Hotspot({ spot, playing, picking, onPlay, onGrab }) {
     // A spot with `leader` sits somewhere else on phones, where its real
@@ -253,16 +264,21 @@ function Hotspot({ spot, playing, picking, onPlay, onGrab }) {
             onPointerDown={onGrab}
             onClick={onPlay}
         >
+            {/* Stars use the site's projects-star.png as a mask, so the colour
+                can change on play without a second image. */}
             <span
-                className="border-secondary pointer-events-none absolute inset-[11px] animate-ping rounded-full border-2 [animation-duration:3.4s] motion-reduce:animate-none"
+                className="bg-secondary pointer-events-none absolute inset-[11px] animate-ping [animation-duration:3.4s] motion-reduce:animate-none"
+                style={STAR_MASK}
                 aria-hidden="true"
             />
-            <span
-                className={`absolute inset-[11px] rounded-full border-2 shadow-[0_0_14px_rgba(0,0,0,0.7)] transition duration-300 group-hover:scale-135 group-hover:border-white group-hover:bg-white group-focus-visible:scale-135 ${
-                    playing ? "border-secondary bg-secondary scale-150" : "border-white bg-black/25"
-                }`}
-                aria-hidden="true"
-            />
+            <span className="absolute inset-[11px] drop-shadow-[0_0_6px_rgba(0,0,0,0.9)]" aria-hidden="true">
+                <span
+                    className={`block size-full transition duration-300 group-hover:scale-135 group-focus-visible:scale-135 ${
+                        playing ? "bg-secondary scale-150" : "bg-white"
+                    }`}
+                    style={STAR_MASK}
+                />
+            </span>
             {/* Label is hover-only, so it never shows on touch where the card does the work. */}
             <span
                 className="pointer-events-none absolute bottom-[calc(100%+2px)] left-1/2 hidden -translate-x-1/2 bg-white px-2.5 py-[5px] text-[10px] font-bold tracking-[.2rem] whitespace-nowrap text-black uppercase opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:block"
@@ -287,7 +303,6 @@ export default function HorrorSoundBox() {
 
     const [active, setActive] = useState(null);
     const [playing, setPlaying] = useState(null);
-    const [touched, setTouched] = useState(false);
     const glowTimer = useRef(null);
 
     // Add ?pick to the URL to drag the rings around and read the coordinates
@@ -378,7 +393,6 @@ export default function HorrorSoundBox() {
         }
         setActive(spot);
         setPlaying(spot.id);
-        setTouched(true);
         playSound(spot.id).then((dur) => {
             clearTimeout(glowTimer.current);
             glowTimer.current = setTimeout(() => setPlaying(null), Math.max(300, (dur || 0.4) * 1000));
@@ -386,30 +400,23 @@ export default function HorrorSoundBox() {
     };
 
     return (
-        <main className="m-auto w-11/12 pt-28 pb-10 select-none md:pt-40 xl:w-[85%]">
-            {/* Side by side from lg up: stacked, the title alone pushes the photo
-                past the fold on a maximized window while the right half sits empty.
-                On lg the caption overlays the empty top-left of the photo, which
-                holds no rings. */}
-            <div className="lg:grid lg:grid-cols-[1fr_1.45fr] lg:items-center lg:gap-12 xl:gap-16">
-                <header className="max-w-[68ch]">
-                    <p className={eyebrow}>Safe &amp; Sound Post &middot; Signature Instrument</p>
-                    {/* Capped so "The Horror" stays on one line inside the two-column
-                    hero, where the title only gets half the width. */}
-                    <h1 className={`${heading} mt-3.5 text-[clamp(2.6rem,4.5vw,5rem)]`}>
-                        The Horror
-                        <br />
-                        Box
-                    </h1>
-                    <p className="text-secondary mt-5 max-w-[54ch] text-[15px] tracking-[0.08em]">
-                        An acoustic instrument built by hand, so that dread can be brought to life by hand.
+        <main className="m-auto w-11/12 pt-28 pb-10 font-['lemon-milk'] select-none md:pt-40 xl:w-[85%]">
+            {/* Stacked: the title on one line with the subtitle under it, then the
+                photo with the stars full width underneath. The caption card
+                overlays the photo's empty top-left corner from lg up, where no star
+                sits. */}
+            <div>
+                <header className="text-center">
+                    <h1 className={`${heading} text-[clamp(2.4rem,6vw,5.5rem)]`}>The Horror Box</h1>
+                    <p className="text-secondary mt-4 text-[15px] tracking-[0.08em] md:text-base">
+                        A Foley instrument made by hand to add tension and disarray
                     </p>
                 </header>
 
-                {/* The photo is 4:3, so height is 0.75 of width. Capping the width in vh
-                keeps the whole instrument on screen at once on large displays,
-                while narrow screens stay width-constrained as usual. */}
-                <div className="mx-auto mt-10 w-full max-w-[108vh] lg:mt-0">
+                {/* The photo is 4:3, so its width is capped at 4/3 of the screen height
+                    left after the nav, title and the row under it (~25rem). That keeps the whole
+                    instrument visible without scrolling on a full-screen window. */}
+                <div className="mx-auto mt-8 w-full max-w-[calc((100vh-25rem)*4/3)] min-w-[min(100%,560px)] md:mt-10">
                     {/* The rings are positioned as a % of this figure, so it must wrap the
                     image alone. */}
                     <figure className="relative m-0" onClick={(e) => !e.target.closest("button") && setActive(null)}>
@@ -534,55 +541,51 @@ export default function HorrorSoundBox() {
                     )}
 
                     <p className="mt-3.5 flex flex-wrap items-center justify-between gap-4 text-[11px] font-bold tracking-[.2rem] uppercase">
-                        <span className="text-secondary">{touched ? "try another" : "tap a ring to play it"}</span>
-                        <span className="flex items-center gap-4">
-                            {/* Panic button: several takes over twelve rings stack up fast. */}
-                            <button
-                                type="button"
-                                onClick={silence}
-                                className="cursor-pointer border border-white/40 px-3 py-1.5 tracking-[.2rem] text-white transition-colors hover:bg-white hover:text-black"
-                            >
-                                stop all sound
-                            </button>
-                            <span className="text-secondary max-sm:hidden">recorded from the instrument</span>
-                        </span>
+                        <span className="text-secondary">tap a star to play it</span>
+                        {/* Panic button: several takes over twelve rings stack up fast. */}
+                        <button
+                            type="button"
+                            onClick={silence}
+                            className="cursor-pointer border border-white/40 px-3 py-1.5 tracking-[.2rem] text-white transition-colors hover:bg-white hover:text-black"
+                        >
+                            stop all sound
+                        </button>
                     </p>
                 </div>
             </div>
 
-            {/* Text, video, photos read left to right on wide screens. Three columns
-                only from xl up: below that the photo column gets too narrow to be
-                worth anything, so the photos drop full width under the other two. */}
-            <section className="mt-20 lg:grid lg:grid-cols-[minmax(0,58ch)_auto] lg:items-start lg:justify-between lg:gap-12 xl:grid-cols-[1fr_auto_1.35fr] xl:justify-start xl:gap-8">
-                <div className="max-w-[68ch]">
-                    <p className={eyebrow}>What it is</p>
-                    <h2 className={`${heading} mt-3.5 mb-6 text-[clamp(1.9rem,5vw,3.5rem)]`}>Built, not licensed</h2>
-                    <p className="mb-5 tracking-[0.04em]">
-                        The Horror Box is a physical instrument, built in-house. Brass rods, sprung steel, bowed coils, bamboo tongs and a reverb tank, mounted
-                        to one mahogany body and played by hand with bows, mallets and fingers. A packing crate, a garage, and a lot of trial and error.
-                    </p>
-                    <p className="mb-5 tracking-[0.04em]">
-                        Everything it makes is captured by three piezo contact mics wired in series, and the reverb tank carries its own separate output.
-                    </p>
-                    <p className="mb-5 tracking-[0.04em]">
-                        It exists because sample libraries have a ceiling. When every horror cue is assembled from the same commercial packs, every horror film
-                        starts to sound like the last one. Building the source instead of buying it means a scene gets tension that has never been under another
-                        picture.
-                    </p>
-                    <p className="mb-8 tracking-[0.04em]">
-                        It was built in the spirit of Mark Korven&apos;s Apprehension Engine, made for <em>The Witch</em>. Ours is a separate instrument of our
-                        own design and construction. We play it to create{" "}
-                        <strong className="text-secondary font-bold">unique, acoustically-sourced tension scoring and sound design</strong>: recorded dry in the
-                        studio, then processed, layered and tuned to picture until it reads as score, as atmosphere, or as something an audience cannot quite
-                        place and does not want to hear again.
-                    </p>
+            {/* Text beside the demo video from lg up; the build photos sit in their
+                own row underneath. */}
+            <section className="mt-20">
+                <div className="lg:grid lg:grid-cols-[minmax(0,62ch)_auto] lg:items-start lg:justify-between lg:gap-16">
+                    <div className="max-w-[68ch] font-light">
+                        <h2 className={`${heading} mb-6 text-[clamp(1.9rem,5vw,3.5rem)]`}>The instrument</h2>
+                        <p className="mb-5 tracking-[0.04em]">
+                            The Horror Box is a physical instrument, built in-house. Brass rods, sprung steel, bowed coils, bamboo tongs and a reverb tank,
+                            mounted to one mahogany body and played by hand with bows, mallets and fingers. A packing crate, a garage, and a lot of trial and
+                            error.
+                        </p>
+                        <p className="mb-5 tracking-[0.04em]">
+                            Everything it makes is captured by three piezo contact mics wired in series, and the reverb tank carries its own separate output.
+                        </p>
+                        <p className="mb-5 tracking-[0.04em]">
+                            It exists because sample libraries have a ceiling. When every horror cue is assembled from the same commercial packs, every horror
+                            film starts to sound like the last one. Building the source instead of buying it means a scene gets tension that has never been
+                            under another picture.
+                        </p>
+                        <p className="mb-8 tracking-[0.04em]">
+                            It was built in the spirit of Mark Korven&apos;s Apprehension Engine, made for <em>The Witch</em>. Ours is a separate instrument of
+                            our own design and construction. We play it to create{" "}
+                            <strong className="text-secondary font-medium">unique, acoustically-sourced tension scoring and sound design</strong>: recorded dry
+                            in the studio, then processed, layered and tuned to picture until it reads as score, as atmosphere, or as something an audience
+                            cannot quite place and does not want to hear again.
+                        </p>
+                    </div>
+
+                    <DemoVideo />
                 </div>
 
-                <DemoVideo />
-
-                {/* Third column at 2xl, where 3x3 lands close to the video's height.
-                    Below that it spans the row underneath text and video instead. */}
-                <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:col-span-2 lg:mt-12 lg:gap-4 xl:col-span-1 xl:mt-0 xl:gap-3">
+                <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 lg:mt-16 lg:gap-4">
                     {buildPhotos.map((src, i) => (
                         <img
                             key={src}
@@ -600,7 +603,7 @@ export default function HorrorSoundBox() {
                 <p className="text-xs font-bold tracking-[.2rem] uppercase">Raw to finished</p>
                 <h2 className={`${heading} mt-3 text-[clamp(1.8rem,3.6vw,2.6rem)]`}>From the box to the mix</h2>
                 <p className="mt-1.5 mb-7 text-sm tracking-[0.06em]">
-                    The same cut twice. Switch between them while it plays and the picture stays where it is.
+                    Each scene plays with the raw box recording or the final mix. Switch between them while it plays to hear the difference.
                 </p>
                 <div className="grid gap-8 md:grid-cols-2 md:gap-10">
                     {SCENES.map((scene) => (

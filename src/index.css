@@ -35,6 +35,66 @@
         font-weight: 900;
         font-style: normal;
     }
+
+    /* Lemon Milk (donationware: donate to MARSNEV for commercial use).
+       Used on the home page Horror Box banner and the Horror Box page.
+       Every weight is declared so bold/italic text never gets faux-styled. */
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-Light.otf") format("opentype");
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-LightItalic.otf") format("opentype");
+        font-weight: 300;
+        font-style: italic;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-Regular.otf") format("opentype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-RegularItalic.otf") format("opentype");
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-Medium.otf") format("opentype");
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-MediumItalic.otf") format("opentype");
+        font-weight: 500;
+        font-style: italic;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-Bold.otf") format("opentype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: "lemon-milk";
+        src: url("/fonts/LEMONMILK-BoldItalic.otf") format("opentype");
+        font-weight: 700;
+        font-style: italic;
+        font-display: swap;
+    }
 }
 
 html,
